@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PR Reminder — Dashboard Guru</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',sans-serif;background:#f1f5f9;color:#1e293b;min-height:100vh}
+
+    /* NAV */
+    nav{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;
+        padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;
+        box-shadow:0 4px 14px rgba(99,102,241,.4);position:sticky;top:0;z-index:50}
+    .nav-left{display:flex;align-items:center;gap:10px}
+    .nav-left .logo{font-size:1.6rem}
+    .nav-left h1{font-size:1.1rem;font-weight:700}
+    .nav-left span{font-size:.78rem;opacity:.8;background:rgba(255,255,255,.2);
+        padding:2px 10px;border-radius:20px}
+    .nav-right a{color:rgba(255,255,255,.85);text-decoration:none;font-size:.85rem;
+        padding:6px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.3);
+        transition:background .2s}
+    .nav-right a:hover{background:rgba(255,255,255,.15)}
+
+    main{max-width:900px;margin:32px auto;padding:0 16px;display:flex;flex-direction:column;gap:24px}
+
+    /* STATS */
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .stat{background:#fff;border-radius:14px;padding:18px 16px;text-align:center;
+          box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    .stat .n{font-size:2rem;font-weight:800}
+    .stat .l{font-size:.75rem;font-weight:600;color:#64748b;margin-top:2px}
+    .s1 .n{color:#6366f1} .s2 .n{color:#f59e0b} .s3 .n{color:#10b981} .s4 .n{color:#ef4444}
+
+    /* CARD */
+    .card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    .card-title{font-size:1rem;font-weight:700;color:#6366f1;margin-bottom:18px;
+                display:flex;align-items:center;gap:8px}
+
+    /* FORM */
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .full{grid-column:1/-1}
+    label{font-size:.78rem;font-weight:600;color:#64748b;display:block;margin-bottom:4px}
+    input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid #e2e8f0;
+        border-radius:10px;font-size:.88rem;font-family:inherit;background:#f8fafc;
+        transition:border-color .2s}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:#6366f1;background:#fff}
+    textarea{resize:vertical;min-height:70px}
+
+    .btn{padding:10px 22px;border:none;border-radius:10px;font-size:.88rem;font-weight:600;
+         cursor:pointer;transition:transform .1s,box-shadow .2s}
+    .btn:active{transform:scale(.97)}
+    .btn-primary{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;
+                 box-shadow:0 4px 12px rgba(99,102,241,.35)}
+    .btn-primary:hover{box-shadow:0 6px 18px rgba(99,102,241,.45)}
+    .btn-danger{background:#fee2e2;color:#dc2626}
+    .btn-danger:hover{background:#fecaca}
+    .btn-sm{padding:6px 14px;font-size:.8rem}
+
+    /* FILTERS */
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .fbtn{padding:6px 16px;border-radius:20px;border:1.5px solid #e2e8f0;background:#fff;
+          font-size:.8rem;font-weight:600;cursor:pointer;color:#64748b;transition:all .2s}
+    .fbtn.active,.fbtn:hover{background:#6366f1;border-color:#6366f1;color:#fff}
+
+    /* PR ITEMS */
+    #pr-list{display:flex;flex-direction:column;gap:12px}
+    .pr-item{border:1.5px solid #e2e8f0;border-radius:14px;padding:16px 18px;
+             display:flex;align-items:flex-start;gap:14px;background:#fff;
+             transition:box-shadow .2s}
+    .pr-item:hover{box-shadow:0 4px 16px rgba(0,0,0,.09)}
+    .pr-item.urgent{border-left:4px solid #ef4444}
+    .pr-item.soon  {border-left:4px solid #f59e0b}
+    .pr-item.normal{border-left:4px solid #6366f1}
+    .pr-item.expired{border-left:4px solid #94a3b8;opacity:.7}
+
+    .pr-body{flex:1;min-width:0}
+    .pr-title{font-weight:700;font-size:.95rem;margin-bottom:5px}
+    .pr-meta{font-size:.77rem;color:#64748b;display:flex;flex-wrap:wrap;gap:10px}
+    .pr-desc{font-size:.82rem;color:#475569;margin-top:6px}
+
+    /* progress bar */
+    .progress-wrap{margin-top:8px}
+    .progress-label{font-size:.75rem;color:#64748b;margin-bottom:3px;display:flex;justify-content:space-between}
+    .progress-bar{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden}
+    .progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#6366f1,#8b5cf6);
+                   transition:width .4s}
+
+    .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+    .b-urgent{background:#fee2e2;color:#dc2626}
+    .b-soon  {background:#fef3c7;color:#d97706}
+    .b-normal{background:#ede9fe;color:#7c3aed}
+    .b-expired{background:#f1f5f9;color:#94a3b8}
+
+    .pr-actions{display:flex;gap:6px;flex-shrink:0}
+    .icon-btn{width:32px;height:32px;border-radius:8px;border:none;cursor:pointer;
+              font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background .2s}
+    .ib-del {background:#fee2e2;color:#dc2626} .ib-del:hover{background:#fecaca}
+    .ib-edit{background:#ede9fe;color:#7c3aed} .ib-edit:hover{background:#ddd6fe}
+
+    /* EMPTY */
+    #empty{text-align:center;padding:48px 0;color:#94a3b8;display:none}
+    #empty .ei{font-size:3.5rem}
+
+    /* MODAL */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+             z-index:200;align-items:center;justify-content:center}
+    .overlay.open{display:flex}
+    .modal{background:#fff;border-radius:18px;padding:28px;width:90%;max-width:500px;
+           box-shadow:0 20px 60px rgba(0,0,0,.2)}
+    .modal h3{font-size:1.05rem;font-weight:700;color:#6366f1;margin-bottom:16px}
+    .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+    .btn-sec{background:#f1f5f9;color:#475569} .btn-sec:hover{background:#e2e8f0}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;
+           padding:12px 20px;border-radius:12px;font-size:.88rem;font-weight:600;
+           box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(80px);opacity:0;
+           transition:all .3s;z-index:999}
+    #toast.show{transform:translateY(0);opacity:1}
+
+    @media(max-width:600px){
+      .stats{grid-template-columns:repeat(2,1fr)}
+      .grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <span class="logo">📚</span>
+    <h1>PR Reminder</h1>
+    <span>👨‍🏫 Guru</span>
+  </div>
+  <div class="nav-right"><a href="index.html">← Ganti Peran</a></div>
+</nav>
+
+<main>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat s1"><div class="n" id="st-total">0</div><div class="l">Total PR</div></div>
+    <div class="stat s2"><div class="n" id="st-aktif">0</div><div class="l">Aktif</div></div>
+    <div class="stat s3"><div class="n" id="st-selesai">0</div><div class="l">Rata² Selesai</div></div>
+    <div class="stat s4"><div class="n" id="st-expired">0</div><div class="l">Kadaluarsa</div></div>
+  </div>
+
+  <!-- Form -->
+  <div class="card">
+    <div class="card-title">➕ Buat PR Baru</div>
+    <form id="form-pr">
+      <div class="grid">
+        <div class="full">
+          <label>Judul PR *</label>
+          <input id="f-title" type="text" placeholder="Contoh: Matematika — Latihan Soal Bab 5" required />
+        </div>
+        <div>
+          <label>Mata Pelajaran</label>
+          <select id="f-mapel">
+            <option value="">— Pilih —</option>
+            <option>Matematika</option><option>Bahasa Indonesia</option>
+            <option>Bahasa Inggris</option><option>IPA</option><option>IPS</option>
+            <option>Fisika</option><option>Kimia</option><option>Biologi</option>
+            <option>Sejarah</option><option>Geografi</option><option>Ekonomi</option>
+            <option>Seni Budaya</option><option>Olahraga</option><option>Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label>Kelas</label>
+          <select id="f-kelas">
+            <option value="">— Pilih —</option>
+            <option>7A</option><option>7B</option><option>7C</option>
+            <option>8A</option><option>8B</option><option>8C</option>
+            <option>9A</option><option>9B</option><option>9C</option>
+            <option>10A</option><option>10B</option><option>11A</option>
+            <option>11B</option><option>12A</option><option>12B</option>
+          </select>
+        </div>
+        <div>
+          <label>Deadline *</label>
+          <input id="f-deadline" type="datetime-local" required />
+        </div>
+        <div>
+          <label>Jumlah Siswa</label>
+          <input id="f-total" type="number" min="1" max="50" placeholder="Contoh: 30" />
+        </div>
+        <div class="full">
+          <label>Deskripsi / Instruksi</label>
+          <textarea id="f-desc" placeholder="Kerjakan halaman 45–50, bawa buku paket..."></textarea>
+        </div>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end">
+        <button type="submit" class="btn btn-primary">💾 Simpan PR</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- List -->
+  <div class="card">
+    <div class="card-title">📋 Daftar PR yang Dibuat</div>
+    <div class="filters">
+      <button class="fbtn active" data-f="all">Semua</button>
+      <button class="fbtn" data-f="aktif">Aktif</button>
+      <button class="fbtn" data-f="expired">Kadaluarsa</button>
+    </div>
+    <div id="pr-list"></div>
+    <div id="empty"><div class="ei">📭</div><p style="margin-top:8px">Belum ada PR. Buat PR pertama!</p></div>
+  </div>
+
+</main>
+
+<!-- Edit Modal -->
+<div class="overlay" id="modal-edit">
+  <div class="modal">
+    <h3>✏️ Edit PR</h3>
+    <div class="grid">
+      <div class="full"><label>Judul PR *</label><input id="e-title" type="text" /></div>
+      <div>
+        <label>Mata Pelajaran</label>
+        <select id="e-mapel">
+          <option value="">— Pilih —</option>
+          <option>Matematika</option><option>Bahasa Indonesia</option>
+          <option>Bahasa Inggris</option><option>IPA</option><option>IPS</option>
+          <option>Fisika</option><option>Kimia</option><option>Biologi</option>
+          <option>Sejarah</option><option>Geografi</option><option>Ekonomi</option>
+          <option>Seni Budaya</option><option>Olahraga</option><option>Lainnya</option>
+        </select>
+      </div>
+      <div>
+        <label>Kelas</label>
+        <select id="e-kelas">
+          <option value="">— Pilih —</option>
+          <option>7A</option><option>7B</option><option>7C</option>
+          <option>8A</option><option>8B</option><option>8C</option>
+          <option>9A</option><option>9B</option><option>9C</option>
+          <option>10A</option><option>10B</option><option>11A</option>
+          <option>11B</option><option>12A</option><option>12B</option>
+        </select>
+      </div>
+      <div><label>Deadline *</label><input id="e-deadline" type="datetime-local" /></div>
+      <div><label>Jumlah Siswa</label><input id="e-total" type="number" min="1" max="50" /></div>
+      <div class="full"><label>Deskripsi</label><textarea id="e-desc"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-sec" id="btn-cancel">Batal</button>
+      <button class="btn btn-primary" id="btn-save-edit">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const KEY = 'pr_guru_data';
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+const save = d => localStorage.setItem(KEY, JSON.stringify(d));
+
+let prs = load();
+let filter = 'all';
+let editId = null;
+
+/* helpers */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function urgency(pr){
+  if(new Date(pr.deadline) < new Date()) return 'expired';
+  const d = (new Date(pr.deadline)-new Date())/3600000;
+  if(d<24) return 'urgent';
+  if(d<72) return 'soon';
+  return 'normal';
+}
+function badgeHtml(u){
+  if(u==='expired') return '<span class="badge b-expired">⏹ Kadaluarsa</span>';
+  if(u==='urgent')  return '<span class="badge b-urgent">⚠️ Mendesak</span>';
+  if(u==='soon')    return '<span class="badge b-soon">⏰ Segera</span>';
+  return '<span class="badge b-normal">📌 Normal</span>';
+}
+function fmtDate(dt){
+  return new Date(dt).toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function timeLeft(dt){
+  const d = new Date(dt)-new Date();
+  if(d<0) return '⚠️ Sudah lewat';
+  const h=Math.floor(d/3600000), day=Math.floor(h/24);
+  if(day>0) return day+' hari lagi';
+  if(h>0)   return h+' jam lagi';
+  return '< 1 jam lagi';
+}
+
+/* stats */
+function updateStats(){
+  const now = new Date();
+  const aktif   = prs.filter(p=>new Date(p.deadline)>=now);
+  const expired = prs.filter(p=>new Date(p.deadline)<now);
+  // avg completion across all PR
+  const withTotal = prs.filter(p=>p.totalSiswa>0);
+  const avgPct = withTotal.length
+    ? Math.round(withTotal.reduce((a,p)=>a+(p.doneSiswa||0)/p.totalSiswa*100,0)/withTotal.length)
+    : 0;
+  document.getElementById('st-total').textContent   = prs.length;
+  document.getElementById('st-aktif').textContent   = aktif.length;
+  document.getElementById('st-selesai').textContent = avgPct+'%';
+  document.getElementById('st-expired').textContent = expired.length;
+}
+
+/* render */
+function render(){
+  const list = document.getElementById('pr-list');
+  const empty = document.getElementById('empty');
+  let data = [...prs];
+  if(filter==='aktif')   data = data.filter(p=>new Date(p.deadline)>=new Date());
+  if(filter==='expired') data = data.filter(p=>new Date(p.deadline)<new Date());
+  data.sort((a,b)=>new Date(a.deadline)-new Date(b.deadline));
+
+  list.innerHTML='';
+  empty.style.display = data.length?'none':'block';
+
+  data.forEach(pr=>{
+    const u = urgency(pr);
+    const pct = pr.totalSiswa ? Math.round((pr.doneSiswa||0)/pr.totalSiswa*100) : null;
+    const el = document.createElement('div');
+    el.className = `pr-item ${u}`;
+    el.innerHTML = `
+      <div class="pr-body">
+        <div class="pr-title">${esc(pr.title)}</div>
+        <div class="pr-meta">
+          ${pr.mapel  ? `<span>📖 ${esc(pr.mapel)}</span>` : ''}
+          ${pr.kelas  ? `<span>🏫 Kelas ${esc(pr.kelas)}</span>` : ''}
+          <span>📅 ${fmtDate(pr.deadline)}</span>
+          <span>⏳ ${timeLeft(pr.deadline)}</span>
+          ${badgeHtml(u)}
+        </div>
+        ${pr.desc ? `<div class="pr-desc">${esc(pr.desc)}</div>` : ''}
+        ${pct!==null ? `
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Progress Pengumpulan</span><span>${pr.doneSiswa||0}/${pr.totalSiswa} siswa (${pct}%)</span></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>` : ''}
+      </div>
+      <div class="pr-actions">
+        <button class="icon-btn ib-edit" data-id="${pr.id}" title="Edit">✏️</button>
+        <button class="icon-btn ib-del"  data-id="${pr.id}" title="Hapus">🗑️</button>
+      </div>`;
+    list.appendChild(el);
+  });
+  updateStats();
+}
+
+/* form submit */
+const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwEwFzrxSsO-IHfZhlVnJvsoRWtD7ftZvCbuO46xltOuIJgfool7EOaaFXBZ7GleUBCDQ/exec";
+
+document.getElementById('form-pr').addEventListener('submit', e=>{
+  e.preventDefault();
+
+  const title    = document.getElementById('f-title').value.trim();
+  const deadline = document.getElementById('f-deadline').value;
+  if(!title||!deadline) return;
+
+  const pr = {
+    id: Date.now().toString(),
+    title,
+    mapel: document.getElementById('f-mapel').value,
+    kelas: document.getElementById('f-kelas').value,
+    deadline,
+    totalSiswa: parseInt(document.getElementById('f-total').value)||0,
+    doneSiswa: 0,
+    desc: document.getElementById('f-desc').value.trim(),
+    createdAt: new Date().toISOString()
+  };
+
+  prs.unshift(pr);
+  save(prs);
+  render();
+
+  // 🔥 KIRIM KE SPREADSHEET
+  fetch(WEB_APP_URL, {
+    method: "POST",
+    body: JSON.stringify(pr),
+    headers: {
+      "Content-Type": "application/json"
+    }
+  })
+  .then(res => res.json())
+  .then(data => console.log("Sukses:", data))
+  .catch(err => console.error("Error:", err));
+
+  e.target.reset();
+  setDefaultDeadline();
+  toast('✅ PR berhasil dibuat!');
+});
+
+/* list clicks */
+document.getElementById('pr-list').addEventListener('click', e=>{
+  const del  = e.target.closest('.ib-del');
+  const edit = e.target.closest('.ib-edit');
+  if(del){
+    if(confirm('Hapus PR ini?')){
+      prs = prs.filter(p=>p.id!==del.dataset.id);
+      save(prs); render(); toast('🗑️ PR dihapus');
+    }
+  }
+  if(edit) openEdit(edit.dataset.id);
+});
+
+/* edit modal */
+function openEdit(id){
+  const pr = prs.find(p=>p.id===id);
+  if(!pr) return;
+  editId = id;
+  document.getElementById('e-title').value    = pr.title;
+  document.getElementById('e-mapel').value    = pr.mapel||'';
+  document.getElementById('e-kelas').value    = pr.kelas||'';
+  document.getElementById('e-deadline').value = pr.deadline;
+  document.getElementById('e-total').value    = pr.totalSiswa||'';
+  document.getElementById('e-desc').value     = pr.desc||'';
+  document.getElementById('modal-edit').classList.add('open');
+}
+document.getElementById('btn-cancel').onclick = ()=>{ document.getElementById('modal-edit').classList.remove('open'); editId=null; };
+document.getElementById('btn-save-edit').onclick = ()=>{
+  if(!editId) return;
+  const title    = document.getElementById('e-title').value.trim();
+  const deadline = document.getElementById('e-deadline').value;
+  if(!title||!deadline){ toast('⚠️ Judul & deadline wajib diisi!'); return; }
+  const pr = prs.find(p=>p.id===editId);
+  if(pr){
+    pr.title      = title;
+    pr.mapel      = document.getElementById('e-mapel').value;
+    pr.kelas      = document.getElementById('e-kelas').value;
+    pr.deadline   = deadline;
+    pr.totalSiswa = parseInt(document.getElementById('e-total').value)||0;
+    pr.desc       = document.getElementById('e-desc').value.trim();
+    save(prs); render(); toast('✏️ PR diperbarui!');
+  }
+  document.getElementById('modal-edit').classList.remove('open'); editId=null;
+};
+document.getElementById('modal-edit').addEventListener('click', e=>{ if(e.target===e.currentTarget){ e.currentTarget.classList.remove('open'); editId=null; } });
+
+/* filters */
+document.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); filter=b.dataset.f; render();
+}));
+
+/* toast */
+let tt;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2800); }
+
+/* default deadline */
+function setDefaultDeadline(){
+  const d=new Date(); d.setDate(d.getDate()+1); d.setHours(8,0,0,0);
+  const p=n=>String(n).padStart(2,'0');
+  document.getElementById('f-deadline').value=`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+setDefaultDeadline();
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PR Reminder — Pilih Peran</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .wrap { text-align: center; padding: 24px; }
+    .logo { font-size: 4.5rem; margin-bottom: 16px; }
+    h1 { color: #fff; font-size: 2.2rem; font-weight: 800; letter-spacing: -.5px; }
+    .sub { color: rgba(255,255,255,.8); margin-top: 8px; font-size: 1rem; }
+    .cards { display: flex; gap: 28px; margin-top: 44px; flex-wrap: wrap; justify-content: center; }
+    .card {
+      background: #fff; border-radius: 22px; padding: 40px 44px;
+      width: 230px; cursor: pointer; text-decoration: none; color: inherit;
+      box-shadow: 0 10px 36px rgba(0,0,0,.2);
+      transition: transform .22s, box-shadow .22s;
+    }
+    .card:hover { transform: translateY(-8px); box-shadow: 0 20px 48px rgba(0,0,0,.28); }
+    .card .icon { font-size: 3.8rem; }
+    .card h2 { font-size: 1.25rem; font-weight: 700; margin-top: 16px; }
+    .card p  { font-size: .82rem; color: #64748b; margin-top: 6px; line-height: 1.5; }
+    .card.guru  { border-top: 6px solid #6366f1; }
+    .card.siswa { border-top: 6px solid #10b981; }
+    footer { color: rgba(255,255,255,.5); font-size: .78rem; margin-top: 48px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">📚</div>
+  <h1>PR Reminder</h1>
+  <p class="sub">Platform pengingat pekerjaan rumah untuk guru &amp; siswa</p>
+  <div class="cards">
+    <a href="guru.html" class="card guru">
+      <div class="icon">👨‍🏫</div>
+      <h2>Guru</h2>
+      <p>Buat, kelola, dan pantau tugas PR untuk siswa</p>
+    </a>
+    <a href="siswa.html" class="card siswa">
+      <div class="icon">🎒</div>
+      <h2>Siswa</h2>
+      <p>Lihat daftar PR dan tandai yang sudah dikerjakan</p>
+    </a>
+  </div>
+  <footer>Data tersimpan di browser · Tidak perlu login</footer>
+</div>
+</body>
+</html>

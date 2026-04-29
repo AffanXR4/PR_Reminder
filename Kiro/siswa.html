@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PR Reminder — Dashboard Siswa</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',sans-serif;background:#f0fdf4;color:#1e293b;min-height:100vh}
+
+    /* NAV */
+    nav{background:linear-gradient(135deg,#10b981,#059669);color:#fff;
+        padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;
+        box-shadow:0 4px 14px rgba(16,185,129,.4);position:sticky;top:0;z-index:50}
+    .nav-left{display:flex;align-items:center;gap:10px}
+    .nav-left .logo{font-size:1.6rem}
+    .nav-left h1{font-size:1.1rem;font-weight:700}
+    .nav-left span{font-size:.78rem;opacity:.8;background:rgba(255,255,255,.2);
+        padding:2px 10px;border-radius:20px}
+    .nav-right{display:flex;align-items:center;gap:10px}
+    .nav-right a{color:rgba(255,255,255,.85);text-decoration:none;font-size:.85rem;
+        padding:6px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.3);
+        transition:background .2s}
+    .nav-right a:hover{background:rgba(255,255,255,.15)}
+
+    main{max-width:860px;margin:32px auto;padding:0 16px;display:flex;flex-direction:column;gap:24px}
+
+    /* PROFILE SELECTOR */
+    .profile-bar{background:#fff;border-radius:14px;padding:16px 20px;
+                 box-shadow:0 2px 10px rgba(0,0,0,.06);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .profile-bar label{font-size:.82rem;font-weight:600;color:#64748b;white-space:nowrap}
+    .profile-bar input{padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:10px;
+                       font-size:.88rem;font-family:inherit;background:#f8fafc;
+                       transition:border-color .2s;width:180px}
+    .profile-bar input:focus{outline:none;border-color:#10b981;background:#fff}
+    .profile-bar select{padding:8px 12px;border:1.5px solid #e2e8f0;border-radius:10px;
+                        font-size:.88rem;font-family:inherit;background:#f8fafc;
+                        transition:border-color .2s}
+    .profile-bar select:focus{outline:none;border-color:#10b981;background:#fff}
+    .profile-bar .greeting{margin-left:auto;font-size:.88rem;color:#10b981;font-weight:600}
+
+    /* STATS */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .stat{background:#fff;border-radius:14px;padding:18px 16px;text-align:center;
+          box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    .stat .n{font-size:2rem;font-weight:800}
+    .stat .l{font-size:.75rem;font-weight:600;color:#64748b;margin-top:2px}
+    .s1 .n{color:#10b981} .s2 .n{color:#f59e0b} .s3 .n{color:#6366f1}
+
+    /* CARD */
+    .card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+    .card-title{font-size:1rem;font-weight:700;color:#10b981;margin-bottom:18px;
+                display:flex;align-items:center;gap:8px}
+
+    /* FILTERS */
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .fbtn{padding:6px 16px;border-radius:20px;border:1.5px solid #e2e8f0;background:#fff;
+          font-size:.8rem;font-weight:600;cursor:pointer;color:#64748b;transition:all .2s}
+    .fbtn.active,.fbtn:hover{background:#10b981;border-color:#10b981;color:#fff}
+
+    /* PR ITEMS */
+    #pr-list{display:flex;flex-direction:column;gap:12px}
+    .pr-item{border:1.5px solid #e2e8f0;border-radius:14px;padding:16px 18px;
+             display:flex;align-items:flex-start;gap:14px;background:#fff;
+             transition:box-shadow .2s,opacity .2s}
+    .pr-item:hover{box-shadow:0 4px 16px rgba(0,0,0,.09)}
+    .pr-item.done{opacity:.55}
+    .pr-item.done .pr-title{text-decoration:line-through;color:#94a3b8}
+    .pr-item.urgent {border-left:4px solid #ef4444}
+    .pr-item.soon   {border-left:4px solid #f59e0b}
+    .pr-item.normal {border-left:4px solid #10b981}
+    .pr-item.expired{border-left:4px solid #94a3b8}
+
+    /* checkbox */
+    .check-wrap{flex-shrink:0;margin-top:2px}
+    .check-circle{width:26px;height:26px;border-radius:50%;border:2.5px solid #cbd5e1;
+                  cursor:pointer;display:flex;align-items:center;justify-content:center;
+                  transition:background .2s,border-color .2s;font-size:.85rem}
+    .check-circle.done{background:#10b981;border-color:#10b981;color:#fff}
+
+    .pr-body{flex:1;min-width:0}
+    .pr-title{font-weight:700;font-size:.95rem;margin-bottom:5px}
+    .pr-meta{font-size:.77rem;color:#64748b;display:flex;flex-wrap:wrap;gap:10px}
+    .pr-desc{font-size:.82rem;color:#475569;margin-top:6px}
+    .pr-done-time{font-size:.75rem;color:#10b981;margin-top:4px;font-style:italic}
+
+    .badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+    .b-urgent {background:#fee2e2;color:#dc2626}
+    .b-soon   {background:#fef3c7;color:#d97706}
+    .b-normal {background:#d1fae5;color:#059669}
+    .b-expired{background:#f1f5f9;color:#94a3b8}
+    .b-done   {background:#d1fae5;color:#059669}
+
+    /* EMPTY */
+    #empty{text-align:center;padding:48px 0;color:#94a3b8;display:none}
+    #empty .ei{font-size:3.5rem}
+
+    /* MOTIVASI */
+    .motivasi{background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-radius:14px;
+              padding:16px 20px;display:flex;align-items:center;gap:12px;
+              box-shadow:0 2px 10px rgba(16,185,129,.15)}
+    .motivasi .mi{font-size:2rem}
+    .motivasi p{font-size:.88rem;color:#065f46;font-weight:600;line-height:1.5}
+
+    /* TOAST */
+    #toast{position:fixed;bottom:24px;right:24px;background:#1e293b;color:#fff;
+           padding:12px 20px;border-radius:12px;font-size:.88rem;font-weight:600;
+           box-shadow:0 8px 24px rgba(0,0,0,.2);transform:translateY(80px);opacity:0;
+           transition:all .3s;z-index:999}
+    #toast.show{transform:translateY(0);opacity:1}
+
+    @media(max-width:540px){
+      .stats{grid-template-columns:repeat(3,1fr)}
+      .stat .n{font-size:1.5rem}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-left">
+    <span class="logo">📚</span>
+    <h1>PR Reminder</h1>
+    <span>🎒 Siswa</span>
+  </div>
+  <div class="nav-right"><a href="index.html">← Ganti Peran</a></div>
+</nav>
+
+<main>
+
+  <!-- Profile -->
+  <div class="profile-bar">
+    <label>👤 Nama Kamu:</label>
+    <input id="nama-siswa" type="text" placeholder="Masukkan namamu..." maxlength="40" />
+    <label>🏫 Kelas:</label>
+    <select id="kelas-siswa">
+      <option value="">— Pilih Kelas —</option>
+      <option>7A</option><option>7B</option><option>7C</option>
+      <option>8A</option><option>8B</option><option>8C</option>
+      <option>9A</option><option>9B</option><option>9C</option>
+      <option>10A</option><option>10B</option><option>11A</option>
+      <option>11B</option><option>12A</option><option>12B</option>
+    </select>
+    <div class="greeting" id="greeting"></div>
+  </div>
+
+  <!-- Motivasi -->
+  <div class="motivasi" id="motivasi-box">
+    <div class="mi">💪</div>
+    <p id="motivasi-text">Semangat! Selesaikan PR-mu tepat waktu ya.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat s1"><div class="n" id="st-total">0</div><div class="l">Total PR</div></div>
+    <div class="stat s2"><div class="n" id="st-belum">0</div><div class="l">Belum Selesai</div></div>
+    <div class="stat s3"><div class="n" id="st-done">0</div><div class="l">Selesai ✅</div></div>
+  </div>
+
+  <!-- List -->
+  <div class="card">
+    <div class="card-title">📋 Daftar PR</div>
+    <div class="filters">
+      <button class="fbtn active" data-f="all">Semua</button>
+      <button class="fbtn" data-f="belum">Belum Selesai</button>
+      <button class="fbtn" data-f="done">Selesai</button>
+      <button class="fbtn" data-f="urgent">Mendesak</button>
+    </div>
+    <div id="pr-list"></div>
+    <div id="empty"><div class="ei">🎉</div><p style="margin-top:8px">Tidak ada PR saat ini. Santai dulu!</p></div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+const GURU_KEY   = 'pr_guru_data';
+const SISWA_KEY  = 'pr_siswa_progress';
+const PROFIL_KEY = 'pr_siswa_profil';
+
+const loadGuru   = () => { try { return JSON.parse(localStorage.getItem(GURU_KEY)) || []; } catch { return []; } };
+const loadProg   = () => { try { return JSON.parse(localStorage.getItem(SISWA_KEY)) || {}; } catch { return {}; } };
+const saveProg   = d => localStorage.setItem(SISWA_KEY, JSON.stringify(d));
+const loadProfil = () => { try { return JSON.parse(localStorage.getItem(PROFIL_KEY)) || {}; } catch { return {}; } };
+const saveProfil = d => localStorage.setItem(PROFIL_KEY, JSON.stringify(d));
+
+let filter = 'all';
+let progress = loadProg(); // { prId: { done: bool, doneAt: iso } }
+
+/* profil */
+const profil = loadProfil();
+const namaEl  = document.getElementById('nama-siswa');
+const kelasEl = document.getElementById('kelas-siswa');
+namaEl.value  = profil.nama  || '';
+kelasEl.value = profil.kelas || '';
+updateGreeting();
+
+namaEl.addEventListener('input',  ()=>{ profil.nama=namaEl.value.trim(); saveProfil(profil); updateGreeting(); render(); });
+kelasEl.addEventListener('change',()=>{ profil.kelas=kelasEl.value; saveProfil(profil); updateGreeting(); render(); });
+
+function updateGreeting(){
+  const g = document.getElementById('greeting');
+  if(profil.nama) g.textContent = `Halo, ${profil.nama}! 👋`;
+  else g.textContent = '';
+}
+
+/* helpers */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function urgency(pr){
+  if(new Date(pr.deadline)<new Date()) return 'expired';
+  const d=(new Date(pr.deadline)-new Date())/3600000;
+  if(d<24) return 'urgent';
+  if(d<72) return 'soon';
+  return 'normal';
+}
+function badgeHtml(u, done){
+  if(done)          return '<span class="badge b-done">✅ Selesai</span>';
+  if(u==='expired') return '<span class="badge b-expired">⏹ Kadaluarsa</span>';
+  if(u==='urgent')  return '<span class="badge b-urgent">⚠️ Mendesak</span>';
+  if(u==='soon')    return '<span class="badge b-soon">⏰ Segera</span>';
+  return '<span class="badge b-normal">📌 Normal</span>';
+}
+function fmtDate(dt){
+  return new Date(dt).toLocaleString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+function timeLeft(dt, done){
+  if(done) return 'Sudah dikerjakan';
+  const d=new Date(dt)-new Date();
+  if(d<0) return '⚠️ Sudah lewat deadline';
+  const h=Math.floor(d/3600000), day=Math.floor(h/24);
+  if(day>0) return day+' hari lagi';
+  if(h>0)   return h+' jam lagi';
+  return '< 1 jam lagi!';
+}
+
+const motivasiList = [
+  '💪 Semangat! Selesaikan PR-mu tepat waktu ya.',
+  '🌟 Kamu bisa! Satu PR selesai, satu langkah maju.',
+  '📖 Belajar hari ini, sukses di masa depan!',
+  '🚀 Jangan tunda-tunda, selesaikan sekarang!',
+  '🎯 Fokus dan kerjakan PR-mu dengan baik!',
+  '🏆 Siswa rajin adalah siswa berprestasi!',
+];
+
+function updateMotivasi(doneCount, totalCount){
+  const pct = totalCount ? doneCount/totalCount : 0;
+  let msg;
+  if(totalCount===0)    msg = motivasiList[0];
+  else if(pct===1)      msg = '🎉 Luar biasa! Semua PR sudah selesai. Kamu hebat!';
+  else if(pct>=0.5)     msg = '👏 Bagus! Sudah lebih dari setengah PR selesai. Terus semangat!';
+  else                  msg = motivasiList[Math.floor(Math.random()*motivasiList.length)];
+  document.getElementById('motivasi-text').textContent = msg;
+}
+
+/* render */
+function render(){
+  const prs  = loadGuru();
+  const list = document.getElementById('pr-list');
+  const empty= document.getElementById('empty');
+
+  // filter by kelas if selected
+  let data = profil.kelas
+    ? prs.filter(p=>!p.kelas || p.kelas===profil.kelas)
+    : prs;
+
+  const doneIds = Object.keys(progress).filter(id=>progress[id]?.done);
+  const totalPR = data.length;
+  const donePR  = data.filter(p=>progress[p.id]?.done).length;
+  const belumPR = totalPR - donePR;
+
+  document.getElementById('st-total').textContent = totalPR;
+  document.getElementById('st-belum').textContent = belumPR;
+  document.getElementById('st-done').textContent  = donePR;
+  updateMotivasi(donePR, totalPR);
+
+  // apply filter
+  if(filter==='belum')  data = data.filter(p=>!progress[p.id]?.done);
+  if(filter==='done')   data = data.filter(p=>progress[p.id]?.done);
+  if(filter==='urgent') data = data.filter(p=>!progress[p.id]?.done && urgency(p)==='urgent');
+
+  // sort: undone urgent first
+  data.sort((a,b)=>{
+    const da = progress[a.id]?.done, db = progress[b.id]?.done;
+    if(da!==db) return da?1:-1;
+    return new Date(a.deadline)-new Date(b.deadline);
+  });
+
+  list.innerHTML='';
+  empty.style.display = data.length?'none':'block';
+
+  data.forEach(pr=>{
+    const done = !!progress[pr.id]?.done;
+    const u    = urgency(pr);
+    const el   = document.createElement('div');
+    el.className = `pr-item ${done?'done':u}`;
+    el.innerHTML = `
+      <div class="check-wrap">
+        <div class="check-circle ${done?'done':''}" data-id="${pr.id}" title="${done?'Batalkan':'Tandai selesai'}">
+          ${done?'✓':''}
+        </div>
+      </div>
+      <div class="pr-body">
+        <div class="pr-title">${esc(pr.title)}</div>
+        <div class="pr-meta">
+          ${pr.mapel ? `<span>📖 ${esc(pr.mapel)}</span>` : ''}
+          ${pr.kelas ? `<span>🏫 Kelas ${esc(pr.kelas)}</span>` : ''}
+          <span>📅 ${fmtDate(pr.deadline)}</span>
+          <span>⏳ ${timeLeft(pr.deadline, done)}</span>
+          ${badgeHtml(u, done)}
+        </div>
+        ${pr.desc ? `<div class="pr-desc">${esc(pr.desc)}</div>` : ''}
+        ${done && progress[pr.id]?.doneAt
+          ? `<div class="pr-done-time">✅ Diselesaikan: ${fmtDate(progress[pr.id].doneAt)}</div>`
+          : ''}
+      </div>`;
+    list.appendChild(el);
+  });
+
+  // update guru progress counter
+  updateGuruProgress(prs);
+}
+
+/* update doneSiswa di data guru */
+function updateGuruProgress(prs){
+  const guruData = loadGuru();
+  guruData.forEach(pr=>{
+    // count how many siswa marked done — we track per-siswa per-PR via a shared key
+    // For simplicity: doneSiswa = number of unique siswa names that marked done
+    const doneKey = `pr_done_${pr.id}`;
+    try {
+      const doneList = JSON.parse(localStorage.getItem(doneKey)) || [];
+      pr.doneSiswa = doneList.length;
+    } catch { pr.doneSiswa = 0; }
+  });
+  localStorage.setItem(GURU_KEY, JSON.stringify(guruData));
+}
+
+/* toggle done */
+document.getElementById('pr-list').addEventListener('click', e=>{
+  const circle = e.target.closest('.check-circle');
+  if(!circle) return;
+  const id   = circle.dataset.id;
+  const nama = profil.nama || 'Anonim';
+  const wasDone = !!progress[id]?.done;
+
+  progress[id] = wasDone ? { done: false } : { done: true, doneAt: new Date().toISOString() };
+  saveProg(progress);
+
+  // update per-PR done list (for guru progress)
+  const doneKey = `pr_done_${id}`;
+  let doneList = [];
+  try { doneList = JSON.parse(localStorage.getItem(doneKey)) || []; } catch {}
+  if(!wasDone){
+    if(!doneList.includes(nama)) doneList.push(nama);
+  } else {
+    doneList = doneList.filter(n=>n!==nama);
+  }
+  localStorage.setItem(doneKey, JSON.stringify(doneList));
+
+  render();
+  toast(wasDone ? '↩️ PR dikembalikan ke belum selesai' : '🎉 PR ditandai selesai! Keren!');
+});
+
+/* filters */
+document.querySelectorAll('.fbtn').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.fbtn').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); filter=b.dataset.f; render();
+}));
+
+/* toast */
+let tt;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2800); }
+
+/* notification */
+if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+setInterval(()=>{
+  if(Notification.permission!=='granted') return;
+  const prs = loadGuru();
+  prs.forEach(pr=>{
+    if(progress[pr.id]?.done) return;
+    const diff = new Date(pr.deadline)-new Date();
+    if(diff>0 && diff<=3600000 && !progress[`notif_${pr.id}`]){
+      new Notification('⏰ PR Hampir Deadline!',{ body:`"${pr.title}" deadline dalam < 1 jam!`, icon:'📚' });
+      progress[`notif_${pr.id}`] = true;
+      saveProg(progress);
+    }
+  });
+}, 60000);
+
+render();
+</script>
+</body>
+</html>
